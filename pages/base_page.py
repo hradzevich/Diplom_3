@@ -13,13 +13,22 @@ class BasePage:
     def __init__(self, driver):
         self.driver = driver
 
+    @allure.step("Открыть страницу {url} и дождаться загрузки")
+    def open_url(self, url):
+        self.driver.get(url)
+        self.wait.until(EC.url_contains(url))
+
+    @allure.step("Получить url текущей страницы")
+    def get_current_url(self):
+        return self.driver.current_url
+
     @allure.step("Подождать пока элемент не станет невидимым")
     def wait_for_element_hide(self, locator):
         WebDriverWait(self.driver, timeout=10).until(
             EC.invisibility_of_element_located(locator)
         )
         return self.driver.find_element(*locator)
-    
+
     @allure.step("Проскроллить до элемента")
     def scroll_to_element(self, locator):
         element = self.wait_for_element_is_visible(locator)
@@ -35,40 +44,16 @@ class BasePage:
     def wait_for_element_is_visible(self, locator):
         return self.wait.until(EC.visibility_of_element_located(locator))
 
-    @allure.step("Подождать кликабельности элемента")
-    def wait_for_element_is_clickable(self, locator):
-        return self.wait.until(EC.element_to_be_clickable(locator))
-
-    @allure.step("Найти элемент")
-    def get_element(self, locator):
-        return self.wait_for_element_is_visible(locator)
-
     @allure.step("Кликнуть на элемент")
     def click_element(self, locator):
-        element = self.wait_for_element_is_clickable(locator)
+        element = self.wait.until(EC.element_to_be_clickable(locator))
         element.click()
 
-    
-    @allure.step("Ввести данные")
-    def input_text(self, locator, text):
-        element = self.wait_for_element_is_visible(locator)
-        element.clear()
-        element.send_keys(text)
-
-    @allure.step("Подождать загрузки страницы")
-    def wait_for_url(self, url):
-        return self.wait.until(EC.url_contains(url))
-    
-
-    @allure.step("Получить url текущей страницы")
-    def get_current_url(self):
-        return self.driver.current_url
-    
     @allure.step("Получить значение атрибута элемента")
     def get_attribute_value(self, locator, attribute):
         element = self.wait_for_element_is_visible(locator)
         return element.get_attribute(attribute)
-    
+
     @allure.step("Получить текст элемента")
     def get_text_on_element(self, locator):
         element = self.wait_for_element_is_visible(locator)

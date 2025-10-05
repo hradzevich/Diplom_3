@@ -49,5 +49,5 @@ class MainPageLocators:
     def ingredient_counter_by_name(name):
         return (
             By.XPATH,
-            f"//p[text()='{name}']/preceding-sibling::div[contains(@class,'counter_counter')]/p",
+            f".//p[text()='{name}']/preceding-sibling::div[contains(@class,'counter_counter')]/p",
         )

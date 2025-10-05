@@ -16,11 +16,9 @@ def driver(request):
     if request.param == "chrome":
         driver = webdriver.Chrome()
         driver.set_window_size(1920, 1080)
-        driver.get(UIUrls.MAIN)
     elif request.param == "firefox":
         driver = webdriver.Firefox()
         driver.set_window_size(1920, 1080)
-        driver.get(UIUrls.MAIN)
     yield driver
     driver.quit()
 

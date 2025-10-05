@@ -8,7 +8,7 @@ class MainPage(BasePage):
 
     @allure.step("Открыть главную страницу и дождаться загрузки")
     def open_and_wait_main_page(self):
-        self.wait_for_url(UIUrls.MAIN)
+        self.open_url(UIUrls.MAIN)
         self.wait_for_element_hide(MainPageLocators.OVERLAY)
 
     @allure.step("Кликнуть на заголовок раздела 'Конструктор'")
@@ -62,14 +62,24 @@ class MainPage(BasePage):
     def click_to_close_popup(self):
         self.click_element(MainPageLocators.CLOSE_POPUP_BTN)
 
-    @allure.step("Проверить, что всплывающее окно 'Детали ингредиента' не отображается после закрытия")
+    @allure.step(
+        "Проверить, что всплывающее окно 'Детали ингредиента' не отображается после закрытия"
+    )
     def is_popup_closed(self):
         return self.wait_for_element_hide(MainPageLocators.INGREDIENT_POPUP)
-    
+
     @allure.step("Добавить игредиент {name} в заказ")
     def add_ingredient_to_basket(self, name):
-        self.drag_and_drop_element(MainPageLocators.ingredient_by_name(name), MainPageLocators.BASKET)
+        self.drag_and_drop_element(
+            MainPageLocators.ingredient_by_name(name), MainPageLocators.BASKET
+        )
 
-    
-
-    
+    @allure.step("Получить значение в счетчике ингредиента {name}")
+    def get_counter_value_for_ingredient(self, name):
+        counter_value = self.get_text_on_element(
+            MainPageLocators.ingredient_counter_by_name(name)
+        )
+        # Булки добавляются парой (верх+низ), поэтому делим значение на 2
+        if "булка" in name.lower():
+            counter_value //= 2
+        return counter_value
