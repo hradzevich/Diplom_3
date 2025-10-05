@@ -20,12 +20,16 @@ class BasePage:
         )
         return self.driver.find_element(*locator)
     
+    @allure.step("Проскроллить до элемента")
+    def scroll_to_element(self, locator):
+        element = self.wait_for_element_is_visible(locator)
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});", element
+        )
 
-
-    @allure.step("Перетащить элемент в корзину")
+    @allure.step("Перетащить элемент")
     def drag_and_drop_element(self, source, target):
         drag_and_drop(self.driver, source, target)
-
 
     @allure.step("Подождать видимости элемента")
     def wait_for_element_is_visible(self, locator):
@@ -54,6 +58,7 @@ class BasePage:
     @allure.step("Подождать загрузки страницы")
     def wait_for_url(self, url):
         return self.wait.until(EC.url_contains(url))
+    
 
     @allure.step("Получить url текущей страницы")
     def get_current_url(self):
@@ -63,3 +68,8 @@ class BasePage:
     def get_attribute_value(self, locator, attribute):
         element = self.wait_for_element_is_visible(locator)
         return element.get_attribute(attribute)
+    
+    @allure.step("Получить текст элемента")
+    def get_text_on_element(self, locator):
+        element = self.wait_for_element_is_visible(locator)
+        return element.text

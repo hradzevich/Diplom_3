@@ -1,5 +1,10 @@
-class Credentials:
-    registered_user_credentials = {
-        "email": "burgerlover@fastfood.com",
-        "password": "12345qwerty",
-    }
+class Ingredients:
+
+    INGREDIENTS = [
+        "Флюоресцентная булка R2-D3",
+        "Краторная булка N-200i",
+        "Соус Spicy-X",
+        "Соус фирменный Space Sauce",
+        "Говяжий метеорит (отбивная)",
+        "Биокотлета из марсианской Магнолии",
+    ]

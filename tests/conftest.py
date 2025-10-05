@@ -3,11 +3,14 @@ import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
+import random as r
 
 from urls import *
-from data import *
+from generators import generate_user_data
+from data import Ingredients
 
 
+# Фикстура для запуска браузера
 @pytest.fixture(params=["chrome", "firefox"])
 def driver(request):
     if request.param == "chrome":
@@ -21,12 +24,30 @@ def driver(request):
     yield driver
     driver.quit()
 
-# Фикстура для авторизации пользователя в приложении Stellar Burgers
+
+# Фикстура для выбора случайного ингредиента
+@pytest.fixture
+def random_ingredient():
+    name = r.choice(Ingredients.INGREDIENTS)
+    return name
+
+
+# Фикстура создаёт нового пользователя через API, авторизует его, добавляет токен в cookies
+# и возвращает access_token. После теста — удаляет пользователя
 @pytest.fixture
 def authorized_user(driver):
-    payload = Credentials.registered_user_credentials
-    login_response = requests.post(APIUrls.LOGIN, json=payload)
+    headers = {"Content-Type": "application/json"}
+
+    register_payload = generate_user_data()
+    requests.post(APIUrls.REGISTER, json=register_payload, headers=headers)
+
+    login_payload = {
+        "email": register_payload["email"],
+        "password": register_payload["password"],
+    }
+    login_response = requests.post(APIUrls.LOGIN, json=login_payload)
     access_token = login_response.json().get("accessToken")
+
     driver.get(UIUrls.MAIN)
     driver.add_cookie(
         {
@@ -37,16 +58,24 @@ def authorized_user(driver):
         }
     )
     driver.refresh()
-    return access_token
 
-# Функция для создания нового заказа через API Stellar Burgers
+    yield access_token
+
+    headers = {"Authorization": access_token}
+    requests.delete(APIUrls.DELETE, headers=headers)
+
+
+# Фикстура для создания нового заказа через API Stellar Burgers
+@pytest.fixture
 def created_order(authorized_user):
     headers = {"Authorization": authorized_user}
+
     get_ingredients_response = requests.get(APIUrls.INGREDIENTS)
     list_of_ingredients = get_ingredients_response.json()["data"]
     ingredients = []
     for ingr in list_of_ingredients:
         ingredients.append(ingr["_id"])
+
     payload = {"ingredients": ingredients[:2]}
     create_order_response = requests.post(APIUrls.ORDER, json=payload, headers=headers)
     return create_order_response.json()["order"].get("number")
