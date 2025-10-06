@@ -50,11 +50,12 @@ class MainPage(BasePage):
 
     @allure.step("Добавить игредиент {name} в заказ")
     def add_ingredient_to_basket(self, name):
-        self.scroll_to_element(MainPageLocators.ingredient_by_name(name))
-        self.wait_for_element_is_visible(MainPageLocators.BASKET)
-        self.drag_and_drop_element(
-            MainPageLocators.ingredient_by_name(name), MainPageLocators.BASKET
+        ingredient = self.wait_for_element_is_visible(
+            MainPageLocators.ingredient_by_name(name)
         )
+        self.scroll_to_element(MainPageLocators.ingredient_by_name(name))
+        target = self.wait_for_element_is_visible(MainPageLocators.BASKET)
+        self.drag_and_drop_element(ingredient, target)
 
     @allure.step("Получить значение в счетчике ингредиента {name}")
     def get_counter_value_for_ingredient(self, name):
@@ -65,5 +66,3 @@ class MainPage(BasePage):
         if "булка" in name.lower():
             counter_value //= 2
         return counter_value
-
-

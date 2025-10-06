@@ -68,10 +68,10 @@ class TestMainPageFunctionality:
         main_page = MainPage(driver)
         main_page.open_and_wait_main_page()
         ingredient = random_ingredient()
-        before_adding_value = main_page.get_counter_value_for_ingredient(ingredient)
+        before_counter_value = main_page.get_counter_value_for_ingredient(ingredient)
         main_page.add_ingredient_to_basket(ingredient)
-        after_adding_value = main_page.get_counter_value_for_ingredient(ingredient)
+        after_counter_value = main_page.get_counter_value_for_ingredient(ingredient)
 
         assert (
-            after_adding_value == before_adding_value + 1
-        ), f"Счетчик не увеличился: было {before_adding_value}, стало {after_adding_value}"
+            after_counter_value == before_counter_value + 1
+        ), f"Счетчик не увеличился: было {before_counter_value}, стало {after_counter_value}"
