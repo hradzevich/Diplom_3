@@ -1,4 +1,5 @@
 import pytest
+import allure
 import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -25,28 +26,24 @@ def driver(request):
 # и возвращает access_token. После теста — удаляет пользователя
 @pytest.fixture
 def authorized_user(driver):
-    headers = {"Content-Type": "application/json"}
+    with allure.step("Авторизоваться пользователем через API"):
+        headers = {"Content-Type": "application/json"}
 
-    register_payload = generate_user_data()
-    requests.post(APIUrls.REGISTER, json=register_payload, headers=headers)
+        register_payload = generate_user_data()
+        requests.post(
+            APIUrls.REGISTER, json=register_payload, headers=headers, timeout=10
+        )
 
-    login_payload = {
-        "email": register_payload["email"],
-        "password": register_payload["password"],
-    }
-    login_response = requests.post(APIUrls.LOGIN, json=login_payload)
-    access_token = login_response.json().get("accessToken")
-
-    driver.get(UIUrls.MAIN)
-    driver.add_cookie(
-        {
-            "name": "accessToken",
-            "value": access_token,
-            "path": "/",
-            "domain": "stellarburgers.nomoreparties.site",
+        login_payload = {
+            "email": register_payload["email"],
+            "password": register_payload["password"],
         }
-    )
-    driver.refresh()
+        login_response = requests.post(APIUrls.LOGIN, json=login_payload, timeout=10)
+        access_token = login_response.json().get("accessToken")
+
+        driver.get(UIUrls.MAIN)
+        driver.add_cookie({"name": "accessToken", "value": access_token})
+        driver.refresh()
 
     yield access_token
 
@@ -56,15 +53,23 @@ def authorized_user(driver):
 
 # Фикстура для создания нового заказа через API Stellar Burgers
 @pytest.fixture
-def created_order(authorized_user):
-    headers = {"Authorization": authorized_user}
+def created_order():
+    def _create_order(authorized_user):
+        with allure.step("Создать новый заказ через API"):
+            headers = {"Authorization": authorized_user}
 
-    get_ingredients_response = requests.get(APIUrls.INGREDIENTS)
-    list_of_ingredients = get_ingredients_response.json()["data"]
-    ingredients = []
-    for ingr in list_of_ingredients:
-        ingredients.append(ingr["_id"])
+            get_ingredients_response = requests.get(APIUrls.INGREDIENTS, timeout=10)
+            list_of_ingredients = get_ingredients_response.json()["data"]
+            ingredients = []
+            for ingr in list_of_ingredients:
+                ingredients.append(ingr["_id"])
 
-    payload = {"ingredients": ingredients[:2]}
-    create_order_response = requests.post(APIUrls.ORDER, json=payload, headers=headers)
-    return create_order_response.json()["order"].get("number")
+            payload = {"ingredients": ingredients[:2]}
+            create_order_response = requests.post(
+                APIUrls.ORDER, json=payload, headers=headers, timeout=10
+            )
+
+        with allure.step("Получить номер созданного заказа"):
+            return create_order_response.json()["order"].get("number")
+
+    return _create_order

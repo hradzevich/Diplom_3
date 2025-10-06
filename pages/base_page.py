@@ -60,3 +60,11 @@ class BasePage:
     def get_attribute_value(self, locator, attribute):
         element = self.wait_for_element_is_visible(locator)
         return element.get_attribute(attribute)
+    
+    @allure.step("Получить список элементов по локатору")
+    def get_elements(self, locator):
+        return self.driver.find_elements(*locator)
+    
+    @allure.step("Обновить страницу")
+    def refresh_page(self):
+        self.driver.refresh()
