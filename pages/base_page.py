@@ -10,8 +10,9 @@ from seletools.actions import drag_and_drop
 
 
 class BasePage:
-    def __init__(self, driver):
+    def __init__(self, driver, timeout=10):
         self.driver = driver
+        self.wait = WebDriverWait(driver, timeout)
 
     @allure.step("Открыть страницу {url} и дождаться загрузки")
     def open_url(self, url):
@@ -29,6 +30,10 @@ class BasePage:
         )
         return self.driver.find_element(*locator)
 
+    @allure.step("Подождать видимости элемента")
+    def wait_for_element_is_visible(self, locator):
+        return self.wait.until(EC.visibility_of_element_located(locator))
+
     @allure.step("Проскроллить до элемента")
     def scroll_to_element(self, locator):
         element = self.wait_for_element_is_visible(locator)
@@ -36,25 +41,21 @@ class BasePage:
             "arguments[0].scrollIntoView({block: 'center'});", element
         )
 
-    @allure.step("Перетащить элемент")
-    def drag_and_drop_element(self, source, target):
-        drag_and_drop(self.driver, source, target)
-
-    @allure.step("Подождать видимости элемента")
-    def wait_for_element_is_visible(self, locator):
-        return self.wait.until(EC.visibility_of_element_located(locator))
-
     @allure.step("Кликнуть на элемент")
     def click_element(self, locator):
         element = self.wait.until(EC.element_to_be_clickable(locator))
         element.click()
 
-    @allure.step("Получить значение атрибута элемента")
-    def get_attribute_value(self, locator, attribute):
-        element = self.wait_for_element_is_visible(locator)
-        return element.get_attribute(attribute)
+    @allure.step("Перетащить элемент")
+    def drag_and_drop_element(self, source, target):
+        drag_and_drop(self.driver, source, target)
 
     @allure.step("Получить текст элемента")
     def get_text_on_element(self, locator):
         element = self.wait_for_element_is_visible(locator)
         return element.text
+
+    @allure.step("Получить значение атрибута элемента")
+    def get_attribute_value(self, locator, attribute):
+        element = self.wait_for_element_is_visible(locator)
+        return element.get_attribute(attribute)

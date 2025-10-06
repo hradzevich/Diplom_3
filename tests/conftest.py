@@ -3,11 +3,9 @@ import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
-import random as r
 
 from urls import *
 from generators import generate_user_data
-from data import Ingredients
 
 
 # Фикстура для запуска браузера
@@ -21,13 +19,6 @@ def driver(request):
         driver.set_window_size(1920, 1080)
     yield driver
     driver.quit()
-
-
-# Фикстура для выбора случайного ингредиента
-@pytest.fixture
-def random_ingredient():
-    name = r.choice(Ingredients.INGREDIENTS)
-    return name
 
 
 # Фикстура создаёт нового пользователя через API, авторизует его, добавляет токен в cookies

@@ -1,31 +1,22 @@
 # Этот файл содержит локаторы, которые используются
-# для взаимодействия с элементами на главной странице  веб-приложения
+# для взаимодействия с элементами на главной странице  веб-приложения Stellar Burgers
 
 from selenium.webdriver.common.by import By
 
 
 class MainPageLocators:
 
-    CONSTRUCTOR_HEADER_SECTION = (
-        By.XPATH,
-        ".//p[text()='Конструктор']/parent::a[contains(@class, 'AppHeader_header')]",
-    )
-
-    OVERLAY = (
-        By.XPATH,
-        ".//div[contains(@class, 'Modal_modal_overlay__x2ZCr')]/parent::div",
-    )
-
-    ORDERS_FEED_HEADER_SECTION = (
-        By.XPATH,
-        ".//p[text()='Лента Заказов']/parent::a[contains(@class, 'AppHeader_header')]",
-    )
-
+    # @staticmethod
+    # def ingredient_by_name(name):
+    #     return (
+    #         By.XPATH,
+    #         f".//p[contains(@class, 'BurgerIngredient') and text()='{name}']/ancestor::a",
+    #     )
     @staticmethod
     def ingredient_by_name(name):
         return (
             By.XPATH,
-            f".//p[contains(@class, 'BurgerIngredient') and text()='{name}']/ancestor::a",
+            f".//p[text()='{name}']/preceding-sibling::img[contains(@class,'BurgerIngredient')]",
         )
 
     INGREDIENT_POPUP = (
