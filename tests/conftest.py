@@ -10,7 +10,7 @@ from generators import generate_user_data
 
 
 # Фикстура для запуска браузера
-@pytest.fixture(params=["chrome", "firefox"])
+@pytest.fixture(params=["chrome", "firefox"], scope="function")
 def driver(request):
     if request.param == "chrome":
         driver = webdriver.Chrome()
@@ -22,43 +22,53 @@ def driver(request):
     driver.quit()
 
 
-# Фикстура создаёт нового пользователя через API, авторизует его, добавляет токен в cookies
-# и возвращает access_token. После теста — удаляет пользователя
-@pytest.fixture
-def authorized_user(driver):
-    with allure.step("Авторизоваться пользователем через API"):
-        headers = {"Content-Type": "application/json"}
-
-        register_payload = generate_user_data()
-        requests.post(
-            APIUrls.REGISTER, json=register_payload, headers=headers, timeout=10
-        )
-
+# Фикстура, которая создает одного пользователя на весь прогон
+@pytest.fixture(scope="session")
+def test_user():
+    register_payload = generate_user_data()
+    headers = {"Content-Type": "application/json"}
+    register_response = requests.post(
+        APIUrls.REGISTER, json=register_payload, headers=headers, timeout=30
+    )
+    register_json = register_response.json()
+    # Если пользователь уже существует
+    if not register_json.get("success"):
         login_payload = {
             "email": register_payload["email"],
             "password": register_payload["password"],
         }
-        login_response = requests.post(APIUrls.LOGIN, json=login_payload, timeout=10)
+        login_response = requests.post(APIUrls.LOGIN, json=login_payload, timeout=30)
         access_token = login_response.json().get("accessToken")
+    else:
+        access_token = register_json.get("accessToken")
 
-        driver.get(UIUrls.MAIN)
-        driver.add_cookie({"name": "accessToken", "value": access_token})
-        driver.refresh()
-
-    yield access_token
+    yield {
+        "email": register_payload["email"],
+        "password": register_payload["password"],
+        "access_token": access_token,
+    }
 
     headers = {"Authorization": access_token}
     requests.delete(APIUrls.DELETE, headers=headers)
 
 
-# Фикстура для создания нового заказа через API Stellar Burgers
-@pytest.fixture
-def created_order():
-    def _create_order(authorized_user):
-        with allure.step("Создать новый заказ через API"):
-            headers = {"Authorization": authorized_user}
+# Фикстура, которая авторизует пользователя в браузере
+@pytest.fixture(scope="function")
+def authorized_driver(driver, test_user):
+    driver.get(UIUrls.MAIN)
+    driver.add_cookie({"name": "accessToken", "value": test_user["access_token"]})
+    driver.refresh()
+    return driver
 
-            get_ingredients_response = requests.get(APIUrls.INGREDIENTS, timeout=10)
+
+# Фикстура для создания нового заказа через API Stellar Burgers
+@pytest.fixture(scope="function")
+def created_order(test_user):
+    def _create_order():
+        with allure.step("Создать новый заказ через API"):
+            headers = {"Authorization": test_user["access_token"]}
+
+            get_ingredients_response = requests.get(APIUrls.INGREDIENTS, timeout=30)
             list_of_ingredients = get_ingredients_response.json()["data"]
             ingredients = []
             for ingr in list_of_ingredients:

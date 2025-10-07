@@ -11,7 +11,7 @@ from seletools.actions import drag_and_drop
 
 
 class BasePage:
-    def __init__(self, driver, timeout=10):
+    def __init__(self, driver, timeout=15):
         self.driver = driver
         self.wait = WebDriverWait(driver, timeout)
 
@@ -63,6 +63,7 @@ class BasePage:
     
     @allure.step("Получить список элементов по локатору")
     def get_elements(self, locator):
+        self.wait_for_element_is_visible(locator)
         return self.driver.find_elements(*locator)
     
     @allure.step("Обновить страницу")

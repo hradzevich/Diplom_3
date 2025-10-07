@@ -1,6 +1,7 @@
 import pytest
 import allure
 from pages.orders_feed_page import OrdersFeedPage
+from pages.main_page import MainPage
 from locators.orders_feed_locators import OrdersFeedPageLocators
 
 
@@ -16,20 +17,22 @@ class TestOrdersFeed:
         ],
     )
     def test_orders_counter_increases_after_creating_new_order(
-        self, driver, name_of_counter, locator, authorized_user, created_order
+        self, authorized_driver, name_of_counter, locator, created_order
     ):
         # Динамически задаём название теста в Allure
         allure.dynamic.title(
             f"Счетчик '{name_of_counter}' увеличивается после создания заказа"
         )
 
-        orders_feed_page = OrdersFeedPage(driver)
+        orders_feed_page = OrdersFeedPage(authorized_driver)
         orders_feed_page.open_and_wait_orders_feed_page()
         before_value = orders_feed_page.get_orders_counter_value(locator)
 
         # Создаём заказ и обновляем страницу, чтобы UI подтянул новый заказ
-        created_order(authorized_user)
-        orders_feed_page.refresh_page()
+        main_page = MainPage(authorized_driver)
+        main_page.open_and_wait_main_page()
+        _ = created_order()
+        orders_feed_page.open_and_wait_orders_feed_page()
 
         after_value = orders_feed_page.get_orders_counter_value(locator)
 
@@ -40,14 +43,16 @@ class TestOrdersFeed:
 
     @allure.title("Номер созданного заказа отображается в разделе 'В работе'")
     def test_order_number_appears_in_progress_section_after_creation(
-        self, driver, authorized_user, created_order
+        self, authorized_driver, created_order
     ):
-        orders_feed_page = OrdersFeedPage(driver)
+        orders_feed_page = OrdersFeedPage(authorized_driver)
         orders_feed_page.open_and_wait_orders_feed_page()
 
         # Создаём заказ и обновляем страницу, чтобы UI подтянул новый заказ
-        order_number = created_order(authorized_user)
-        orders_feed_page.refresh_page()
+        main_page = MainPage(authorized_driver)
+        main_page.open_and_wait_main_page()
+        order_number = created_order()
+        orders_feed_page.open_and_wait_orders_feed_page()
 
         orders_in_progress = orders_feed_page.get_orders_in_progress()
 

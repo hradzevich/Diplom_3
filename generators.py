@@ -1,4 +1,5 @@
 from faker import Faker
+import random as r
 
 
 fake = Faker()
@@ -15,8 +16,7 @@ def generate_user_data():
         upper_case=True,
         lower_case=True,
     )
-    email = fake.email()
-
+    email = name + str(r.randint(100,999)) + "@" + fake.domain_name()
     return {
         "email": email,
         "password": password,
