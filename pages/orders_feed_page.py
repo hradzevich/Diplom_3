@@ -31,13 +31,4 @@ class OrdersFeedPage(BasePage):
 
     @allure.step("Получить список номеров заказов в разделе 'В работе'")
     def get_orders_in_progress(self):
-        orders_in_progress_elements = self.get_elements(
-            OrdersFeedPageLocators.ORDERS_IN_PROGRESS
-        )
-        orders_in_progress = []
-        for order_el in orders_in_progress_elements:
-            value = order_el.text
-            if value.isdigit():
-                orders_in_progress.append(value)
-
-        return orders_in_progress
+        return self.get_text_on_element(OrdersFeedPageLocators.ORDER_IN_WORK_NUMBER)

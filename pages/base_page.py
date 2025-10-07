@@ -1,13 +1,13 @@
 # Этот файл содержит базовый класс для работы с веб-страницами при помощи Selenium.
 # Класс BasePage предоставляет основные функции для взаимодействия с элементами на странице,
-# такие как открытие страницы, ожидание видимости или кликабельности элементов, ввод текста,
+# такие как открытие страницы, ожидание видимости или кликабельности элементов
 # и другие действия, которые могут быть использованы в тестах для сервиса Stellar Burgers
 
 import allure
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.action_chains import ActionChains
 from seletools.actions import drag_and_drop
+from locators.base_locators import BaseLocators
 
 
 class BasePage:
@@ -60,12 +60,12 @@ class BasePage:
     def get_attribute_value(self, locator, attribute):
         element = self.wait_for_element_is_visible(locator)
         return element.get_attribute(attribute)
-    
+
     @allure.step("Получить список элементов по локатору")
     def get_elements(self, locator):
-        self.wait_for_element_is_visible(locator)
         return self.driver.find_elements(*locator)
-    
+
     @allure.step("Обновить страницу")
     def refresh_page(self):
         self.driver.refresh()
+        self.wait_for_element_hide(BaseLocators.OVERLAY)

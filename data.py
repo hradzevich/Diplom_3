@@ -1,3 +1,6 @@
+# Варианты игредиентов для бургера
+
+
 class Ingredients:
 
     INGREDIENTS = [
