@@ -16,9 +16,8 @@ class OrdersFeedPageLocators:
         ".//p[text()='Выполнено за сегодня:']/following-sibling::p[contains(@class,'OrderFeed_number')]",
     )
 
-    ORDER_IN_WORK_NUMBER = (
+    ORDER_IN_WORK_NUMBERS = (
         By.XPATH,
         "//ul[contains(@class, "
-        '"OrderFeed_orderListReady")]/li[contains(@class, '
-        '"text_type_digits-default")]',
+        '"OrderFeed_orderListReady")]/li',
     )

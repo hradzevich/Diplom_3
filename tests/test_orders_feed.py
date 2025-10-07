@@ -2,6 +2,7 @@ import pytest
 import allure
 from pages.orders_feed_page import OrdersFeedPage
 from locators.orders_feed_locators import OrdersFeedPageLocators
+from helper import is_order_number_present
 
 
 @allure.parent_suite("UI тесты Stellar Burgers ")
@@ -51,8 +52,6 @@ class TestOrdersFeed:
         with allure.step(
             f"Проверить, что номер нового заказа {order_number} появился в разделе 'В работе'"
         ):
-            order_number_str = str(order_number)
-            assert (
-                order_number_str in orders_in_progress
-            ), f"Заказ {order_number} не найден в списке 'В работе'. "
-            f"Найденные номера: {orders_in_progress}"
+            assert is_order_number_present(
+                orders_in_progress, order_number
+            ), f"Заказ {order_number} не найден в списке 'В работе'"

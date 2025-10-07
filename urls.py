@@ -26,4 +26,4 @@ class APIUrls:
     INGREDIENTS = f"{BASE}api/ingredients"
 
     ORDER = f"{BASE}api/orders"
-
+    
