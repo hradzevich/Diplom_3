@@ -18,6 +18,10 @@ class OrdersFeedPageLocators:
 
     ORDER_IN_WORK_NUMBERS = (
         By.XPATH,
-        "//ul[contains(@class, "
-        '"OrderFeed_orderListReady")]/li',
+        "//ul[contains(@class,'OrderFeed_orderListReady')]/li",
+    )
+
+    ALL_ORDERS_READY_MESSAGE = (
+        By.XPATH,
+        "//ul[contains(@class,'OrderFeed_orderListReady')]/li[text()='Все текущие заказы готовы!']",
     )

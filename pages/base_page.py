@@ -29,7 +29,7 @@ class BasePage:
         WebDriverWait(self.driver, timeout=10).until(
             EC.invisibility_of_element_located(locator)
         )
-        return self.driver.find_element(*locator)
+        return self.driver.find_elements(*locator)
 
     @allure.step("Подождать видимости элемента")
     def wait_for_element_is_visible(self, locator):
@@ -69,3 +69,8 @@ class BasePage:
     def refresh_page(self):
         self.driver.refresh()
         self.wait_for_element_hide(BaseLocators.OVERLAY)
+
+    @allure.step("Проверить виден ли элемент")
+    def is_element_visible(self, locator):
+        elements = self.driver.find_elements(*locator)
+        return bool(elements and elements[0].is_displayed())

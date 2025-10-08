@@ -31,9 +31,12 @@ class OrdersFeedPage(BasePage):
 
     @allure.step("Получить список номеров заказов в разделе 'В работе'")
     def get_orders_in_progress(self):
+        if self.is_element_visible(OrdersFeedPageLocators.ALL_ORDERS_READY_MESSAGE):
+            allure.step(
+                "Отображается надпись 'Все текущие заказы готовы!' — ждем, пока пропадет"
+            )
+            self.wait_for_element_hide(OrdersFeedPageLocators.ALL_ORDERS_READY_MESSAGE)
+
         elements = self.get_elements(OrdersFeedPageLocators.ORDER_IN_WORK_NUMBERS)
-        orders = []
-        for el in elements:
-            orders.append(el.text)
+        orders = [el.text.strip() for el in elements if el.text.strip()]
         return orders
-    
