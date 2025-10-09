@@ -3,6 +3,7 @@ from pages.base_page import BasePage
 from locators.orders_feed_locators import OrdersFeedPageLocators
 from locators.base_locators import BaseLocators
 from urls import *
+import time
 
 
 class OrdersFeedPage(BasePage):
@@ -30,13 +31,18 @@ class OrdersFeedPage(BasePage):
         return int(self.get_text_on_element(locator))
 
     @allure.step("Получить список номеров заказов в разделе 'В работе'")
-    def get_orders_in_progress(self):
+    def get_orders_in_progress(self, timeout=15):
+        end_time = time.time() + timeout
+        orders = []
         if self.is_element_visible(OrdersFeedPageLocators.ALL_ORDERS_READY_MESSAGE):
             allure.step(
                 "Отображается надпись 'Все текущие заказы готовы!' — ждем, пока пропадет"
             )
             self.wait_for_element_hide(OrdersFeedPageLocators.ALL_ORDERS_READY_MESSAGE)
 
-        elements = self.get_elements(OrdersFeedPageLocators.ORDER_IN_WORK_NUMBERS)
-        orders = [el.text.strip() for el in elements if el.text.strip()]
+        while time.time() < end_time:
+            elements = self.get_elements(OrdersFeedPageLocators.ORDER_IN_WORK_NUMBERS)
+            orders = [el.text.strip() for el in elements if el.text.strip()]
+            if orders:
+                break
         return orders

@@ -88,7 +88,7 @@ class MainPage(BasePage):
             order_number = self.get_text_on_element(
                 MainPageLocators.ORDER_NUMBER_IN_POPUP
             )
-            if order_number != 9999:
+            if order_number != "9999" and order_number != "":
                 return order_number
 
     @allure.step("Закрыть всплывающее окно с номером заказа")
