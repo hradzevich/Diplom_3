@@ -42,13 +42,15 @@ def test_user():
                 APIUrls.LOGIN, json=login_payload, timeout=30
             )
             access_token = login_response.json().get("accessToken")
+            refresh_token = login_response.json().get("refreshToken")
         else:
             access_token = register_json.get("accessToken")
-        return access_token
+            refresh_token = register_json.get("refreshToken")
+        return access_token, refresh_token
 
-    access_token = _create_user()
+    access_token, refresh_token = _create_user()
 
-    yield access_token
+    yield access_token, refresh_token
 
     headers = {"Authorization": access_token}
     requests.delete(APIUrls.DELETE, headers=headers)
@@ -57,33 +59,13 @@ def test_user():
 # Фикстура, которая авторизует пользователя в браузере
 @pytest.fixture(scope="function")
 def authorized_driver(driver, test_user):
+    access_token, refresh_token = test_user
     driver.get(UIUrls.MAIN)
-    driver.add_cookie({"name": "accessToken", "value": test_user})
+    driver.execute_script(
+        "localStorage.setItem('accessToken', arguments[0]);", access_token
+    )
+    driver.execute_script(
+        "localStorage.setItem('refreshToken', arguments[0]);", refresh_token
+    )
     driver.refresh()
     return driver
-
-
-# Фикстура для создания нового заказа через API Stellar Burgers
-@pytest.fixture(scope="function")
-def created_order(test_user):
-    @retry(stop=stop_after_attempt(3), wait=wait_fixed(2))
-    def _create_order():
-        with allure.step("Создать новый заказ через API"):
-            headers = {"Authorization": test_user}
-
-            get_ingredients_response = requests.get(APIUrls.INGREDIENTS, timeout=30)
-            list_of_ingredients = get_ingredients_response.json()["data"]
-            ingredients = []
-            for ingr in list_of_ingredients:
-                ingredients.append(ingr["_id"])
-
-            payload = {"ingredients": ingredients[:2]}
-            create_order_response = requests.post(
-                APIUrls.ORDER, json=payload, headers=headers, timeout=10
-            )
-            create_order_response.raise_for_status()
-
-        with allure.step("Получить номер созданного заказа"):
-            return create_order_response.json()["order"].get("number")
-
-    return _create_order

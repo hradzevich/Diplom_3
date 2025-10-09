@@ -36,3 +36,23 @@ class MainPageLocators:
             By.XPATH,
             f".//p[text()='{name}']/preceding-sibling::div[contains(@class,'counter_counter')]/p",
         )
+
+    PLACE_ORDER_BTN = (
+        By.XPATH,
+        ".//button[text()='Оформить заказ']",
+    )
+
+    ORDER_PLACED_POPUP = (
+        By.XPATH,
+        ".//div[contains(@class, 'Modal_modal__contentBox')]",
+    )
+
+    ORDER_NUMBER_IN_POPUP = (
+        By.XPATH,
+        ".//h2[contains(@class, 'Modal_modal__title') and contains(@class, 'text_type_digits-large')]",
+    )
+
+    CLOSE_ORDER_PLACED_POPUP_BTN = (
+        By.XPATH,
+        f".//div[contains(@class, 'Modal_modal__contentBox')]/following-sibling::button[contains(@class, 'Modal_modal__close')]",
+    )

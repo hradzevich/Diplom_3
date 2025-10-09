@@ -3,6 +3,8 @@ from pages.base_page import BasePage
 from locators.main_page_locators import MainPageLocators
 from locators.base_locators import BaseLocators
 from urls import *
+from data import *
+import time
 
 
 class MainPage(BasePage):
@@ -66,3 +68,31 @@ class MainPage(BasePage):
         if "булка" in name.lower():
             counter_value //= 2
         return counter_value
+
+    @allure.step("Оформить заказ")
+    def create_order(self):
+        ingredients = Ingredients.INGREDIENTS
+        for ingr in ingredients:
+            self.add_ingredient_to_basket(ingr)
+        self.click_element(MainPageLocators.PLACE_ORDER_BTN)
+        self.wait_for_element_hide(BaseLocators.OVERLAY)
+        self.wait_for_element_is_visible(MainPageLocators.ORDER_PLACED_POPUP)
+        order_number = self.wait_for_real_order_number()
+        self.close_order_popup()
+        return order_number
+
+    @allure.step("Дождаться появления корректного номера заказа")
+    def wait_for_real_order_number(self, timeout=15):
+        end_time = time.time() + timeout
+        while time.time() < end_time:
+            order_number = self.get_text_on_element(
+                MainPageLocators.ORDER_NUMBER_IN_POPUP
+            )
+            if order_number != 9999:
+                return order_number
+
+    @allure.step("Закрыть всплывающее окно с номером заказа")
+    def close_order_popup(self):
+        self.wait_for_element_hide(BaseLocators.OVERLAY)
+        self.click_element(MainPageLocators.CLOSE_ORDER_PLACED_POPUP_BTN)
+        self.wait_for_element_hide(MainPageLocators.ORDER_PLACED_POPUP)
